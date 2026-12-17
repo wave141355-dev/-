@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7f4">
+  <title>พลังงานเปลี่ยนร่าง — ห้องทดลองพลังงาน</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17241f;
+      --muted: #78827c;
+      --line: #e7ebe7;
+      --paper: #ffffff;
+      --canvas: #f5f7f4;
+      --green: #237b58;
+      --green-dark: #17593f;
+      --green-pale: #e9f4ed;
+      --orange: #e49a42;
+      --shadow: 0 16px 42px rgba(37, 59, 47, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      color: var(--ink);
+      background: var(--canvas);
+      font-family: "Leelawadee UI", Tahoma, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font: inherit; }
+
+    .app-shell {
+      width: min(1440px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 26px 36px 36px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border-radius: 13px;
+      color: #fff;
+      background: var(--green);
+      font-size: 21px;
+      box-shadow: 0 6px 14px rgba(35, 123, 88, 0.2);
+    }
+
+    .brand small {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    .class-tag {
+      padding: 8px 12px;
+      border: 1px solid #e6ebe7;
+      border-radius: 99px;
+      color: #5d6b62;
+      background: #fff;
+      font-size: 12px;
+    }
+
+    .heading { margin: 0 0 24px; }
+
+    .eyebrow {
+      margin: 0 0 7px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 3vw, 37px);
+      letter-spacing: -1.2px;
+      line-height: 1.25;
+    }
+
+    .heading-copy {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 276px minmax(0, 1fr);
+      align-items: start;
+      gap: 20px;
+    }
+
+    .equipment-panel,
+    .simulator-panel,
+    .info-panel {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .equipment-panel { padding: 19px 14px 14px; }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 5px 13px;
+    }
+
+    .panel-heading h2 {
+      margin: 0;
+      font-size: 14px;
+      letter-spacing: -0.2px;
+    }
+
+    .panel-count {
+      color: #8a948d;
+      font-size: 11px;
+    }
+
+    .equipment-list {
+      display: grid;
+      gap: 7px;
+      max-height: 540px;
+      overflow-y: auto;
+      scrollbar-color: #dce5de transparent;
+      scrollbar-width: thin;
+    }
+
+    .equipment-button {
+      display: grid;
+      grid-template-columns: 39px minmax(0, 1fr) 16px;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 58px;
+      padding: 8px 9px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      color: var(--ink);
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+      touch-action: pan-x;
+    }
+
+    .equipment-button:hover {
+      transform: translateY(-1px);
+      background: #f7faf7;
+    }
+
+    .equipment-button[aria-pressed="true"] {
+      border-color: #cce5d5;
+      background: #eff7f1;
+    }
+
+    .equipment-icon {
+      display: grid;
+      width: 39px;
+      height: 39px;
+      place-items: center;
+      border-radius: 11px;
+      background: #f1f4f1;
+      font-size: 19px;
+    }
+
+    .equipment-button[aria-pressed="true"] .equipment-icon { background: #dcefe1; }
+    .equipment-button[aria-pressed="true"] { box-shadow: inset 3px 0 #4b9b6c; }
+
+    .equipment-name {
+      display: block;
+      overflow: hidden;
+      font-size: 12px;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .equipment-check { color: var(--green); font-size: 14px; }
+
+    .simulator-panel { overflow: hidden; }
+
+    .simulator-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 19px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .simulator-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #42a875;
+      box-shadow: 0 0 0 4px #e9f5ee;
+    }
+
+    .reset-button {
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: #667169;
+      background: #fff;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    .reset-button:hover { background: #f5f7f4; }
+
+    .energy-control {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr) 58px;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 22px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .energy-control label { display: grid; gap: 3px; }
+    .energy-control strong { font-size: 11px; }
+    .energy-control small { color: var(--muted); font-size: 10px; }
+    .energy-control input { width: 100%; accent-color: var(--green); }
+    .energy-control output {
+      padding: 6px 8px;
+      border-radius: 8px;
+      color: var(--green-dark);
+      background: var(--green-pale);
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .simulator-stage {
+      position: relative;
+      display: grid;
+      min-height: 342px;
+      grid-template-columns: minmax(0, 1fr) 88px minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      padding: 34px 30px 28px;
+      background:
+        radial-gradient(ellipse at 50% 50%, rgba(234, 244, 236, 0.78), transparent 60%),
+        #fbfcfb;
+    }
+
+    .energy-card {
+      position: relative;
+      display: flex;
+      min-width: 0;
+      min-height: 191px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 12px;
+      border: 1px solid #e8ede8;
+      border-radius: 18px;
+      background: #fff;
+      text-align: center;
+      transition: border-color 220ms ease, box-shadow 220ms ease;
+    }
+
+    .energy-card.output { border-color: #dce9df; }
+
+    .energy-illustration {
+      display: grid;
+      width: 75px;
+      height: 75px;
+      place-items: center;
+      margin-bottom: 13px;
+      border-radius: 24px;
+      background: var(--energy-soft, #edf2ee);
+      color: var(--energy-color, #287c58);
+      font-size: 34px;
+      transition: background 250ms ease, color 250ms ease;
+    }
+
+    .energy-type {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+
+    .energy-en {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .energy-caption {
+      margin: 11px 0 0;
+      color: #8b948e;
+      font-size: 10px;
+    }
+
+    .flow {
+      position: relative;
+      display: grid;
+      width: 100%;
+      min-height: 150px;
+      justify-items: center;
+      gap: 9px;
+      padding: 8px 0;
+      border: 1px dashed transparent;
+      border-radius: 16px;
+      background: transparent;
+      cursor: pointer;
+      transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+    }
+
+    .flow.is-ready { border-color: #b7d8c0; background: rgba(235, 246, 238, 0.76); }
+    .flow.is-drag-over { transform: scale(1.035); border-color: #53a270; background: #e7f4e9; }
+    .flow:focus-visible { outline: 3px solid #96c9a7; outline-offset: 3px; }
+
+    .flow-line {
+      position: relative;
+      width: 72px;
+      height: 2px;
+      overflow: hidden;
+      background: #d9e5dc;
+    }
+
+    .flow-line::after {
+      position: absolute;
+      top: -3px;
+      left: -12px;
+      width: 10px;
+      height: 8px;
+      border-radius: 50%;
+      background: #54a879;
+      content: "";
+      opacity: 0;
+    }
+
+    .flow-line::before {
+      position: absolute;
+      top: -2px;
+      left: -12px;
+      width: 7px;
+      height: 6px;
+      border-radius: 50%;
+      background: #e4a747;
+      content: "";
+      opacity: 0;
+    }
+
+    .flow.is-running .flow-line::after {
+      animation: travel 700ms ease-in-out infinite;
+      opacity: 1;
+    }
+
+    .flow.is-running .flow-line::before {
+      animation: travel 700ms ease-in-out 180ms infinite;
+      opacity: 1;
+    }
+
+    .drag-ghost {
+      position: fixed;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      max-width: 220px;
+      padding: 9px 13px;
+      border: 1px solid #cce5d5;
+      border-radius: 12px;
+      color: var(--green-dark);
+      background: #fff;
+      box-shadow: 0 12px 30px rgba(37, 59, 47, 0.2);
+      font-size: 12px;
+      font-weight: 700;
+      pointer-events: none;
+      transform: translate(12px, 12px);
+      white-space: nowrap;
+    }
+
+    .drag-ghost.is-visible { display: flex; }
+
+    @keyframes travel {
+      from { transform: translateX(0); }
+      to { transform: translateX(85px); }
+    }
+
+    .flow-arrow {
+      position: absolute;
+      top: 50%;
+      right: -2px;
+      transform: translateY(-50%);
+      color: #86a48f;
+      font-size: 15px;
+    }
+
+    .machine {
+      display: grid;
+      width: 66px;
+      height: 66px;
+      place-items: center;
+      border: 1px solid #d6e8da;
+      border-radius: 21px;
+      color: var(--green-dark);
+      background: #edf6ef;
+      box-shadow: 0 8px 20px rgba(44, 104, 67, 0.1);
+      font-size: 28px;
+    }
+
+    .machine-caption {
+      max-width: 100px;
+      overflow: hidden;
+      color: #607066;
+      font-size: 9px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .output.is-changed .energy-illustration { animation: appear 430ms ease-out; }
+
+    @keyframes appear {
+      0% { transform: scale(0.82); opacity: 0.55; }
+      65% { transform: scale(1.08); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .conversion-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 15px 22px;
+      border-top: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .energy-chart {
+      padding: 17px 22px 19px;
+      border-top: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .energy-chart-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 13px;
+    }
+
+    .energy-chart-heading h3 { margin: 0; font-size: 12px; }
+    .energy-chart-heading span { color: var(--muted); font-size: 10px; }
+
+    .energy-bars { display: grid; gap: 8px; }
+
+    .energy-bar-row {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr) 44px;
+      align-items: center;
+      gap: 10px;
+      min-height: 15px;
+      color: #647068;
+      font-size: 10px;
+    }
+
+    .energy-bar-label { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .bar-track { height: 9px; overflow: hidden; border-radius: 99px; background: #f0f2f0; }
+    .bar-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--bar-color);
+      transition: width 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .bar-value { color: #4c5d52; font-variant-numeric: tabular-nums; text-align: right; }
+
+    .summary-copy { min-width: 0; }
+
+    .summary-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .summary-detail {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.55;
+    }
+
+    .efficiency {
+      flex: 0 0 auto;
+      padding: 7px 10px;
+      border-radius: 9px;
+      color: var(--green-dark);
+      background: var(--green-pale);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .energy-key {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 16px;
+      padding: 13px 15px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+    }
+
+    .key-item {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px 3px;
+      border: 0;
+      border-radius: 9px;
+      color: #657068;
+      background: transparent;
+      cursor: pointer;
+      font-size: 10px;
+      white-space: nowrap;
+      transition: background 150ms ease, color 150ms ease;
+    }
+
+    .key-item:hover { background: #f5f8f5; }
+    .key-item[aria-pressed="true"] { color: var(--green-dark); background: #eaf4ed; font-weight: 700; }
+    .key-item:focus-visible, .equipment-button:focus-visible, .reset-button:focus-visible {
+      outline: 3px solid #96c9a7;
+      outline-offset: 2px;
+    }
+
+    .key-icon { font-size: 13px; }
+
+    .info-panel {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 16px;
+      padding: 14px 17px;
+      box-shadow: none;
+    }
+
+    .info-icon { font-size: 17px; }
+
+    .info-panel p {
+      margin: 0;
+      color: #69756d;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .info-panel strong { color: #405248; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 900px) {
+      .app-shell { padding: 22px 22px 30px; }
+      .workspace { grid-template-columns: 230px minmax(0, 1fr); gap: 14px; }
+      .simulator-stage { grid-template-columns: minmax(0, 1fr) 66px minmax(0, 1fr); padding: 26px 16px; }
+      .flow-line { width: 54px; }
+    }
+
+    @media (max-width: 650px) {
+      .app-shell { padding: 15px 13px 24px; }
+      .topbar { margin-bottom: 22px; }
+      .brand { font-size: 14px; }
+      .brand-mark { width: 37px; height: 37px; }
+      .class-tag { padding: 7px 9px; font-size: 10px; }
+      .heading { margin-bottom: 17px; }
+      h1 { font-size: 27px; letter-spacing: -0.7px; }
+      .heading-copy { max-width: 430px; font-size: 12px; }
+      .workspace { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .equipment-panel { padding: 13px 12px 12px; }
+      .panel-heading { margin: 0 3px 10px; }
+      .equipment-list {
+        display: flex;
+        gap: 8px;
+        max-height: none;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 1px 1px 4px;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+      }
+      .equipment-list::-webkit-scrollbar { display: none; }
+      .equipment-button {
+        display: flex;
+        flex: 0 0 150px;
+        min-height: 57px;
+        gap: 8px;
+        padding: 7px;
+        scroll-snap-align: start;
+      }
+      .equipment-icon { width: 36px; height: 36px; flex: 0 0 36px; }
+      .equipment-check { margin-left: auto; }
+      .simulator-top { padding: 15px 14px; }
+      .energy-control {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px 12px;
+        padding: 12px 14px;
+      }
+      .energy-control label { grid-column: 1; grid-row: 1; }
+      .energy-control output { grid-column: 2; grid-row: 1; }
+      .energy-control input { grid-column: 1 / -1; grid-row: 2; }
+      .simulator-stage {
+        min-height: 270px;
+        grid-template-columns: minmax(0, 1fr) 70px minmax(0, 1fr);
+        gap: 4px;
+        padding: 23px 10px;
+      }
+      .energy-card { min-height: 168px; padding: 14px 6px; border-radius: 15px; }
+      .energy-illustration { width: 63px; height: 63px; margin-bottom: 10px; border-radius: 20px; font-size: 29px; }
+      .energy-type { font-size: 14px; }
+      .energy-en { font-size: 9px; }
+      .energy-caption { margin-top: 9px; font-size: 9px; }
+      .machine { width: 48px; height: 48px; border-radius: 16px; font-size: 23px; }
+      .flow-line { width: 40px; }
+      .machine-caption { max-width: 68px; font-size: 8px; }
+      .flow.is-running .flow-line::after { animation-duration: 600ms; }
+      .conversion-summary { align-items: flex-start; padding: 13px 14px; }
+      .energy-chart { padding: 13px 14px 15px; }
+      .energy-bar-row { grid-template-columns: 94px minmax(0, 1fr) 38px; gap: 7px; font-size: 9px; }
+      .summary-title { font-size: 11px; }
+      .summary-detail { font-size: 10px; }
+      .efficiency { padding: 6px 8px; font-size: 9px; }
+      .energy-key { gap: 4px; margin-top: 11px; padding: 11px 6px; }
+      .key-item { flex-direction: column; gap: 3px; font-size: 9px; }
+      .key-icon { font-size: 14px; }
+      .info-panel { margin-top: 11px; padding: 12px 13px; }
+      .info-panel p { font-size: 10px; }
+    }
+
+    @media (max-width: 370px) {
+      .app-shell { padding-right: 10px; padding-left: 10px; }
+      .class-tag { max-width: 105px; text-align: center; }
+      .simulator-stage { grid-template-columns: minmax(0, 1fr) 58px minmax(0, 1fr); padding-right: 7px; padding-left: 7px; }
+      .flow-line { width: 31px; }
+      .machine { width: 43px; height: 43px; }
+      .energy-type { font-size: 13px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">⚡</span>
+        <span>ห้องทดลองพลังงาน<small>ENERGY LAB · เรียนรู้ผ่านการทดลอง</small></span>
+      </div>
+      <span class="class-tag">วิทยาศาสตร์ · พลังงาน</span>
+    </header>
+
+    <section class="heading" aria-labelledby="page-title">
+      <p class="eyebrow">INTERACTIVE SIMULATOR</p>
+      <h1 id="page-title">พลังงานเปลี่ยนร่าง</h1>
+      <p class="heading-copy">เลือกพลังงานเริ่มต้นด้านล่าง แล้วลากอุปกรณ์จากแถบเครื่องมือมาวางตรงช่องกลาง</p>
+    </section>
+
+    <div class="workspace">
+      <aside class="equipment-panel" aria-labelledby="equipment-title">
+        <div class="panel-heading">
+          <h2 id="equipment-title">เลือกอุปกรณ์</h2>
+          <span class="panel-count" id="equipment-count">แตะเพื่อทดลอง</span>
+        </div>
+        <div class="equipment-list" id="equipment-list" role="group" aria-label="อุปกรณ์แปลงพลังงาน"></div>
+      </aside>
+
+      <section aria-label="พื้นที่จำลองการแปลงพลังงาน">
+        <div class="simulator-panel">
+          <div class="simulator-top">
+            <h2 class="simulator-title"><span class="live-dot" aria-hidden="true"></span>การเปลี่ยนรูปพลังงาน</h2>
+            <button class="reset-button" id="reset-button" type="button">↺ เริ่มใหม่</button>
+          </div>
+          <div class="energy-control">
+            <label for="energy-amount">
+              <strong>พลังงานเริ่มต้น</strong>
+              <small>ปรับปริมาณเพื่อทดลอง</small>
+            </label>
+            <input id="energy-amount" type="range" min="1" max="10" step="1" value="8">
+            <output id="energy-amount-output" for="energy-amount">8 หน่วย</output>
+          </div>
+          <div class="simulator-stage">
+            <div class="energy-card" id="input-card">
+              <div class="energy-illustration" id="input-icon" aria-hidden="true">🔄</div>
+              <p class="energy-type" id="input-name">พลังงานกล</p>
+              <p class="energy-en" id="input-en">Mechanical energy</p>
+              <p class="energy-caption" id="input-caption">พลังงานเริ่มต้น</p>
+            </div>
+            <div class="flow" id="drop-zone" role="button" tabindex="0" aria-label="วางอุปกรณ์ตรงนี้เพื่อเริ่มแปลงพลังงาน">
+              <div class="machine" id="machine-icon">⚙️</div>
+              <span class="machine-caption" id="machine-name">เครื่องกำเนิดไฟฟ้า</span>
+              <div class="flow-line"><span class="flow-arrow">›</span></div>
+            </div>
+            <div class="energy-card output" id="output-card">
+              <div class="energy-illustration" id="output-icon" aria-hidden="true">⚡</div>
+              <p class="energy-type" id="output-name">พลังงานไฟฟ้า</p>
+              <p class="energy-en" id="output-en">Electrical energy</p>
+              <p class="energy-caption" id="output-caption">พลังงานที่ได้</p>
+            </div>
+          </div>
+          <div class="conversion-summary" aria-live="polite">
+            <div class="summary-copy">
+              <p class="summary-title" id="summary-title">เครื่องกำเนิดไฟฟ้า</p>
+              <p class="summary-detail" id="summary-detail">เลือกอุปกรณ์ แล้วลากมาวางตรงช่องกลางเพื่อเริ่มทดลอง</p>
+            </div>
+            <span class="efficiency" id="efficiency">การแปลงพลังงาน</span>
+          </div>
+          <section class="energy-chart" aria-label="แผนภูมิพลังงานในระบบ">
+            <div class="energy-chart-heading">
+              <h3 id="energy-chart-title">พลังงานเริ่มต้น</h3>
+              <span id="energy-total">รวม 8 หน่วย</span>
+            </div>
+            <div class="energy-bars" id="energy-bars">
+              <div class="energy-bar-row" data-energy-row="mechanical">
+                <span class="energy-bar-label">🔄 พลังงานกล</span>
+                <div class="bar-track"><div class="bar-fill" role="progressbar" aria-label="พลังงานกล" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"></div></div>
+                <span class="bar-value">0 หน่วย</span>
+              </div>
+              <div class="energy-bar-row" data-energy-row="nuclear">
+                <span class="energy-bar-label">☢️ พลังงานนิวเคลียร์</span>
+                <div class="bar-track"><div class="bar-fill" role="progressbar" aria-label="พลังงานนิวเคลียร์" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"></div></div>
+                <span class="bar-value">0 หน่วย</span>
+              </div>
+              <div class="energy-bar-row" data-energy-row="electrical">
+                <span class="energy-bar-label">⚡ พลังงานไฟฟ้า</span>
+                <div class="bar-track"><div class="bar-fill" role="progressbar" aria-label="พลังงานไฟฟ้า" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"></div></div>
+                <span class="bar-value">0 หน่วย</span>
+              </div>
+              <div class="energy-bar-row" data-energy-row="heat">
+                <span class="energy-bar-label">♨️ ความร้อน</span>
+                <div class="bar-track"><div class="bar-fill" role="progressbar" aria-label="พลังงานความร้อน" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"></div></div>
+                <span class="bar-value">0 หน่วย</span>
+              </div>
+              <div class="energy-bar-row" data-energy-row="chemical">
+                <span class="energy-bar-label">🧪 พลังงานเคมี</span>
+                <div class="bar-track"><div class="bar-fill" role="progressbar" aria-label="พลังงานเคมี" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"></div></div>
+                <span class="bar-value">0 หน่วย</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="energy-key" role="group" aria-label="เลือกพลังงานเริ่มต้น">
+          <button class="key-item" type="button" data-energy="mechanical" aria-pressed="true"><span class="key-icon" aria-hidden="true">🔄</span><span>พลังงานกล</span></button>
+          <button class="key-item" type="button" data-energy="nuclear" aria-pressed="false"><span class="key-icon" aria-hidden="true">☢️</span><span>นิวเคลียร์</span></button>
+          <button class="key-item" type="button" data-energy="electrical" aria-pressed="false"><span class="key-icon" aria-hidden="true">⚡</span><span>ไฟฟ้า</span></button>
+          <button class="key-item" type="button" data-energy="heat" aria-pressed="false"><span class="key-icon" aria-hidden="true">♨️</span><span>ความร้อน</span></button>
+          <button class="key-item" type="button" data-energy="chemical" aria-pressed="false"><span class="key-icon" aria-hidden="true">🧪</span><span>เคมี</span></button>
+        </div>
+
+        <aside class="info-panel">
+          <span class="info-icon" aria-hidden="true">💡</span>
+          <p><strong>ชวนสังเกต:</strong> พลังงานเปลี่ยนรูปได้ แต่ไม่ได้หายไปไหนจริง ๆ — พลังงานที่ไม่ได้เปลี่ยนเป็นผลลัพธ์จะนับเป็นความร้อนในแผนภูมิ ตัวเลขประสิทธิภาพเป็นค่าจำลองเพื่อการเรียนรู้ ไม่ใช่ค่าที่วัดได้จากอุปกรณ์จริง</p>
+        </aside>
+      </section>
+    </div>
+    <p class="sr-only" id="announcement" aria-live="polite"></p>
+  </main>
+  <div class="drag-ghost" id="drag-ghost" aria-hidden="true"></div>
+
+  <script>
+    const energies = {
+      mechanical: { name: "พลังงานกล", english: "Mechanical energy", icon: "🔄", color: "#527d61", soft: "#edf4ee" },
+      nuclear: { name: "พลังงานนิวเคลียร์", english: "Nuclear energy", icon: "☢️", color: "#a269ad", soft: "#f4edf6" },
+      electrical: { name: "พลังงานไฟฟ้า", english: "Electrical energy", icon: "⚡", color: "#d29331", soft: "#fbf3e5" },
+      heat: { name: "พลังงานความร้อน", english: "Heat energy", icon: "♨️", color: "#d16d47", soft: "#fbefea" },
+      chemical: { name: "พลังงานเคมี", english: "Chemical energy", icon: "🧪", color: "#5386a5", soft: "#edf4f8" }
+    };
+
+    const equipment = [
+      { name: "เครื่องกำเนิดไฟฟ้า", icon: "⚙️", from: "mechanical", to: "electrical", yield: 0.9 },
+      { name: "มอเตอร์ไฟฟ้า", icon: "🌀", from: "electrical", to: "mechanical", yield: 0.85 },
+      { name: "แบตเตอรี่", icon: "🔋", from: "chemical", to: "electrical", yield: 0.85 },
+      { name: "เครื่องทำความร้อน", icon: "♨️", from: "electrical", to: "heat", yield: 0.95 },
+      { name: "กังหันไอน้ำ", icon: "💨", from: "heat", to: "mechanical", yield: 0.75 },
+      { name: "เครื่องยนต์เผาไหม้", icon: "🚗", from: "chemical", to: "mechanical", yield: 0.3 },
+      { name: "เครื่องปฏิกรณ์นิวเคลียร์", icon: "☢️", from: "nuclear", to: "heat", yield: 0.9 },
+      { name: "เครื่องอิเล็กโทรไลซิส", icon: "🧪", from: "electrical", to: "chemical", yield: 0.7 },
+      { name: "เตาเผาเชื้อเพลิง", icon: "🔥", from: "chemical", to: "heat", yield: 0.95 },
+      { name: "โรงไฟฟ้านิวเคลียร์", icon: "🏭", from: "nuclear", to: "electrical", yield: 0.33 },
+      { name: "เครื่องกำเนิดเทอร์โมอิเล็กทริก", icon: "🌡️", from: "heat", to: "electrical", yield: 0.08 },
+      { name: "เบรกเสียดทาน", icon: "🛑", from: "mechanical", to: "heat", yield: 0.99 }
+    ];
+
+    const equipmentList = document.querySelector("#equipment-list");
+    const outputCard = document.querySelector("#output-card");
+    const flow = document.querySelector("#drop-zone");
+    const dragGhost = document.querySelector("#drag-ghost");
+    const energyAmountInput = document.querySelector("#energy-amount");
+    let heldIndex = null;
+    let selectedSource = "mechanical";
+    let lastEquipment = null;
+    let animationTimer;
+    let suppressEquipmentClick = false;
+    let suppressEquipmentClickTimer;
+    let draggingIndex = null;
+    let dragPointerId = null;
+
+    function renderEquipment() {
+      const available = equipment
+        .map((item, index) => ({ item, index }))
+        .filter(({ item }) => item.from === selectedSource);
+      document.querySelector("#equipment-count").textContent = `${available.length} อุปกรณ์`;
+      equipmentList.innerHTML = available.map(({ item, index }) => {
+        return `<button class="equipment-button" type="button" data-index="${index}" aria-pressed="${index === heldIndex}">
+          <span class="equipment-icon" aria-hidden="true">${item.icon}</span>
+          <span class="equipment-name">${item.name}</span>
+          <span class="equipment-check" aria-hidden="true">${index === heldIndex ? "✓" : ""}</span>
+        </button>`;
+      }).join("");
+    }
+
+    function setEnergy(prefix, type) {
+      const energy = energies[type];
+      document.querySelector(`#${prefix}-icon`).textContent = energy.icon;
+      document.querySelector(`#${prefix}-name`).textContent = energy.name;
+      document.querySelector(`#${prefix}-en`).textContent = energy.english;
+      const illustration = document.querySelector(`#${prefix}-icon`);
+      illustration.style.setProperty("--energy-color", energy.color);
+      illustration.style.setProperty("--energy-soft", energy.soft);
+    }
+
+    function formatUnits(value) {
+      return Number.isInteger(value) ? String(value) : value.toFixed(1);
+    }
+
+    function updateEnergyDisplay() {
+      const inputAmount = Number(energyAmountInput.value);
+      document.querySelector("#energy-amount-output").textContent = `${inputAmount} หน่วย`;
+      document.querySelector("#input-caption").textContent = `พลังงานเริ่มต้น · ${inputAmount} หน่วย`;
+      document.querySelector("#energy-chart-title").textContent =
+        lastEquipment ? "พลังงานหลังแปลง" : "พลังงานเริ่มต้น";
+
+      const amounts = Object.fromEntries(Object.keys(energies).map((type) => [type, 0]));
+      if (lastEquipment) {
+        const outputType = lastEquipment.to;
+        const outputAmount = outputType === "heat"
+          ? inputAmount
+          : Math.round(inputAmount * lastEquipment.yield * 10) / 10;
+        const heatAmount = outputType === "heat"
+          ? inputAmount
+          : Math.round((inputAmount - outputAmount) * 10) / 10;
+        amounts[outputType] += outputAmount;
+        if (outputType !== "heat") amounts.heat += heatAmount;
+
+        document.querySelector("#output-caption").textContent = `${formatUnits(outputAmount)} หน่วยที่ได้`;
+        document.querySelector("#efficiency").textContent = `แบบจำลอง ${Math.round(lastEquipment.yield * 100)}%`;
+      } else {
+        amounts[selectedSource] = inputAmount;
+        document.querySelector("#output-caption").textContent = "พลังงานที่ได้";
+      }
+
+      let total = 0;
+      document.querySelectorAll(".energy-bar-row").forEach((row) => {
+        const type = row.dataset.energyRow;
+        const value = amounts[type];
+        const fill = row.querySelector(".bar-fill");
+        fill.style.width = `${value / 10 * 100}%`;
+        fill.style.setProperty("--bar-color", energies[type].color);
+        fill.setAttribute("aria-valuenow", String(value));
+        fill.setAttribute("aria-valuetext", `${formatUnits(value)} หน่วย`);
+        row.querySelector(".bar-value").textContent = `${formatUnits(value)} หน่วย`;
+        total += value;
+      });
+      document.querySelector("#energy-total").textContent = `รวม ${formatUnits(total)} หน่วย`;
+    }
+
+    function selectEquipment(index, announce) {
+      heldIndex = index;
+      const item = equipment[index];
+      lastEquipment = item;
+      selectedSource = item.from;
+      setEnergy("input", item.from);
+      setEnergy("output", item.to);
+      document.querySelector("#machine-icon").textContent = item.icon;
+      document.querySelector("#machine-name").textContent = item.name;
+      document.querySelector("#summary-title").textContent = item.name;
+      document.querySelector("#summary-detail").textContent = "ลองปรับพลังงานเริ่มต้นหรือเลือกอุปกรณ์อื่นเพื่อเปรียบเทียบผล";
+      flow.classList.remove("is-ready", "is-drag-over");
+      document.querySelectorAll(".key-item").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.energy === selectedSource));
+      });
+      renderEquipment();
+      updateEnergyDisplay();
+
+      outputCard.classList.remove("is-changed");
+      window.clearTimeout(animationTimer);
+      flow.classList.remove("is-running");
+      requestAnimationFrame(() => {
+        flow.classList.add("is-running");
+        outputCard.classList.add("is-changed");
+      });
+      animationTimer = window.setTimeout(() => flow.classList.remove("is-running"), 1500);
+
+      if (announce) {
+        document.querySelector("#announcement").textContent =
+          `${item.name}: ${energies[item.from].name} เปลี่ยนเป็น ${energies[item.to].name}`;
+      }
+    }
+
+    function holdEquipment(index, announce) {
+      heldIndex = index;
+      const item = equipment[index];
+      lastEquipment = null;
+      setEnergy("output", "electrical");
+      document.querySelector("#output-icon").textContent = "＋";
+      document.querySelector("#output-name").textContent = "รอเริ่มทดลอง";
+      document.querySelector("#output-en").textContent = "Choose equipment";
+      document.querySelector("#machine-icon").textContent = item.icon;
+      document.querySelector("#machine-name").textContent = item.name;
+      document.querySelector("#summary-title").textContent = `หยิบ${item.name}แล้ว`;
+      document.querySelector("#summary-detail").textContent = "ลากมาวางที่ช่องกลาง หรือแตะช่องกลางเพื่อติดตั้ง";
+      document.querySelector("#efficiency").textContent = "พร้อมติดตั้ง";
+      flow.classList.add("is-ready");
+      flow.classList.remove("is-running", "is-drag-over");
+      outputCard.classList.remove("is-changed");
+      window.clearTimeout(animationTimer);
+      renderEquipment();
+      updateEnergyDisplay();
+      if (announce) {
+        document.querySelector("#announcement").textContent =
+          `หยิบ${item.name}แล้ว ลากมาวางที่ช่องกลาง หรือแตะช่องกลางเพื่อติดตั้ง`;
+      }
+    }
+
+    function selectSource(source, announce) {
+      selectedSource = source;
+      heldIndex = null;
+      lastEquipment = null;
+      setEnergy("input", source);
+      setEnergy("output", "electrical");
+      document.querySelector("#output-icon").textContent = "＋";
+      document.querySelector("#output-name").textContent = "รอเริ่มทดลอง";
+      document.querySelector("#output-en").textContent = "Choose equipment";
+      document.querySelector("#machine-icon").textContent = "＋";
+      document.querySelector("#machine-name").textContent = "เลือกอุปกรณ์";
+      document.querySelector("#summary-title").textContent = "เลือกอุปกรณ์เพื่อเริ่มแปลง";
+      document.querySelector("#summary-detail").textContent = `เลือกอุปกรณ์ที่ใช้กับ${energies[source].name}จากแถบด้านบน`;
+      document.querySelector("#efficiency").textContent = "รอทดลอง";
+      flow.classList.remove("is-ready", "is-drag-over");
+      document.querySelectorAll(".key-item").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.energy === source));
+      });
+      flow.classList.remove("is-running");
+      outputCard.classList.remove("is-changed");
+      window.clearTimeout(animationTimer);
+      renderEquipment();
+      updateEnergyDisplay();
+      if (announce) {
+        document.querySelector("#announcement").textContent =
+          `เลือก${energies[source].name}เป็นพลังงานเริ่มต้น แล้วเลือกอุปกรณ์`;
+      }
+    }
+
+    function updateDragGhost(event) {
+      dragGhost.style.left = `${event.clientX}px`;
+      dragGhost.style.top = `${event.clientY}px`;
+      const target = document.elementFromPoint(event.clientX, event.clientY);
+      flow.classList.toggle("is-drag-over", Boolean(target && target.closest("#drop-zone")));
+    }
+
+    equipmentList.addEventListener("pointerdown", (event) => {
+      const button = event.target.closest(".equipment-button");
+      if (!button || event.button !== 0) return;
+      event.preventDefault();
+      draggingIndex = Number(button.dataset.index);
+      dragPointerId = event.pointerId;
+      suppressEquipmentClick = true;
+      window.clearTimeout(suppressEquipmentClickTimer);
+      holdEquipment(draggingIndex, false);
+      const item = equipment[draggingIndex];
+      dragGhost.textContent = `${item.icon}  ${item.name}`;
+      dragGhost.classList.add("is-visible");
+      equipmentList.setPointerCapture(event.pointerId);
+      updateDragGhost(event);
+    });
+
+    equipmentList.addEventListener("pointermove", (event) => {
+      if (event.pointerId === dragPointerId) updateDragGhost(event);
+    });
+
+    equipmentList.addEventListener("pointerup", (event) => {
+      if (event.pointerId !== dragPointerId) return;
+      const target = document.elementFromPoint(event.clientX, event.clientY);
+      const shouldInstall = Boolean(target && target.closest("#drop-zone"));
+      const index = draggingIndex;
+      draggingIndex = null;
+      dragPointerId = null;
+      dragGhost.classList.remove("is-visible");
+      flow.classList.remove("is-drag-over");
+      suppressEquipmentClickTimer = window.setTimeout(() => {
+        suppressEquipmentClick = false;
+      }, 300);
+      if (shouldInstall && index !== null) selectEquipment(index, true);
+    });
+
+    equipmentList.addEventListener("pointercancel", () => {
+      draggingIndex = null;
+      dragPointerId = null;
+      dragGhost.classList.remove("is-visible");
+      flow.classList.remove("is-drag-over");
+      suppressEquipmentClick = false;
+      window.clearTimeout(suppressEquipmentClickTimer);
+    });
+
+    equipmentList.addEventListener("click", (event) => {
+      if (suppressEquipmentClick) {
+        event.preventDefault();
+        event.stopPropagation();
+        suppressEquipmentClick = false;
+        window.clearTimeout(suppressEquipmentClickTimer);
+        return;
+      }
+      const button = event.target.closest(".equipment-button");
+      if (button) holdEquipment(Number(button.dataset.index), true);
+    });
+
+    function installHeldEquipment() {
+      if (heldIndex !== null) selectEquipment(heldIndex, true);
+    }
+
+    flow.addEventListener("click", installHeldEquipment);
+    flow.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        installHeldEquipment();
+      }
+    });
+
+    document.querySelector(".energy-key").addEventListener("click", (event) => {
+      const button = event.target.closest(".key-item");
+      if (button) selectSource(button.dataset.energy, true);
+    });
+
+    energyAmountInput.addEventListener("input", updateEnergyDisplay);
+    document.querySelector("#reset-button").addEventListener("click", () => {
+      energyAmountInput.value = "8";
+      selectSource("mechanical", true);
+    });
+
+    selectSource("mechanical", false);
+  </script>
+</body>
+</html>
